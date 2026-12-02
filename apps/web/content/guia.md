@@ -386,13 +386,13 @@ En **Perfil** cambias tu contraseña: escribe la **actual**, la **nueva** y **co
 Las páginas públicas **Términos** y **Privacidad** explican cómo funciona el servicio, qué datos se guardan y cómo pedir su borrado. Están en el pie de la portada (antes de iniciar sesión) y también en el pie de la plataforma una vez dentro. También puedes abrirlas directamente: `/terminos` y `/privacidad`.
 
 - Para dejar de publicar en una red, desconéctala en **Cuentas**. También puedes revocar el permiso en la propia red (Meta, X, TikTok o Google).
-- Para pedir el acceso o el borrado de tus datos, o la desactivación de tu usuario, escribe a **amed@ethosconsultoriadigital.com**.
+- Para pedir el acceso o el borrado de tus datos, o la desactivación de tu usuario, desconecta las redes en **Cuentas** y solicítalo desde tu cuenta en la plataforma o por los canales de contacto del sitio.
 
 ## Novedades {#novedades}
 
 **2 de diciembre de 2026**
 
-- **Términos y privacidad:** la portada y el pie de la plataforma incluyen enlaces a las páginas públicas de **Términos** y **Privacidad**. Ahí se explica el uso del servicio, las conexiones con las redes, qué datos se guardan y cómo pedir su borrado.
+- **Términos y privacidad:** la portada y el pie de la plataforma incluyen enlaces a las páginas públicas de **Términos** y **Privacidad**, con el texto en tarjetas. Ahí se explica el uso del servicio, las conexiones con las redes y qué datos se guardan. Para contactar o pedir el borrado de datos se usa la cuenta en la plataforma o los canales de contacto del sitio.
 
 **27 de noviembre de 2026**
 
