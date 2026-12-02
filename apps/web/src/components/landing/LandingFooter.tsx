@@ -12,11 +12,19 @@ export function LandingFooter() {
           <div className="space-y-2 text-sm text-muted">
             <p className="font-semibold text-ink">Community Manager</p>
             <EthosCredit className="text-sm text-muted" />
-            <p className="text-xs">© {year} Ethos. Multi-tenant para agencias y marcas.</p>
+            <p className="text-xs">
+              © {year} Ethos. Multi-tenant para agencias y marcas.
+            </p>
           </div>
           <div className="flex flex-wrap justify-center gap-4 text-sm">
             <a href="#servicios" className="font-medium text-brand hover:underline">
               Servicios
+            </a>
+            <a href="/terminos" className="font-medium text-brand hover:underline">
+              Términos
+            </a>
+            <a href="/privacidad" className="font-medium text-brand hover:underline">
+              Privacidad
             </a>
             <a href="/login" className="font-medium text-brand hover:underline">
               Iniciar sesión

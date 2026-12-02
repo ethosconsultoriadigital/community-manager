@@ -380,7 +380,19 @@ En **Perfil** cambias tu contraseña: escribe la **actual**, la **nueva** y **co
 - Confirmar en **Cuentas** que ninguna red pide reconexión.
 - Una vez por semana: **Reportes** → **Sincronizar ahora** y descargar el PDF si hace falta.
 
+
+## Términos y privacidad {#terminos-privacidad}
+
+Las páginas públicas **Términos** y **Privacidad** explican cómo funciona el servicio, qué datos se guardan y cómo pedir su borrado. Están en el pie de la portada (antes de iniciar sesión) y también en el pie de la plataforma una vez dentro. También puedes abrirlas directamente: `/terminos` y `/privacidad`.
+
+- Para dejar de publicar en una red, desconéctala en **Cuentas**. También puedes revocar el permiso en la propia red (Meta, X, TikTok o Google).
+- Para pedir el acceso o el borrado de tus datos, o la desactivación de tu usuario, escribe a **amed@ethosconsultoriadigital.com**.
+
 ## Novedades {#novedades}
+
+**2 de diciembre de 2026**
+
+- **Términos y privacidad:** la portada y el pie de la plataforma incluyen enlaces a las páginas públicas de **Términos** y **Privacidad**. Ahí se explica el uso del servicio, las conexiones con las redes, qué datos se guardan y cómo pedir su borrado.
 
 **27 de noviembre de 2026**
 

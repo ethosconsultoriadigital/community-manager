@@ -14,6 +14,14 @@ export function SiteFooter() {
             <EthosCredit />
             <p>© {year} Ethos</p>
           </div>
+          <div className="flex flex-wrap justify-center gap-4 text-xs">
+            <a href="/terminos" className="font-medium text-brand hover:underline">
+              Términos
+            </a>
+            <a href="/privacidad" className="font-medium text-brand hover:underline">
+              Privacidad
+            </a>
+          </div>
         </div>
       </div>
     </footer>
