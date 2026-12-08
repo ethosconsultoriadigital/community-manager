@@ -39,6 +39,24 @@ export function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+/** Hashtags que todavía no aparecen escritos en el copy (para no repetirlos). */
+export function hashtagsNotInCaption(caption: string, hashtags: string[]): string[] {
+  const present = new Set(
+    (caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((tag) => tag.toLocaleLowerCase('es')),
+  );
+  const seen = new Set<string>();
+  return hashtags
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+    .map((tag) => (tag.startsWith('#') ? tag : `#${tag}`))
+    .filter((tag) => {
+      const key = tag.toLocaleLowerCase('es');
+      if (present.has(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
 /** Tamaño de letra del copy según su largo, para que siempre quepa en la página. */
 export function captionFontSize(length: number): number {
   if (length <= 450) return 14;
@@ -111,16 +129,17 @@ function slidePage(
   const logo = input.logoDataUrl
     ? `<img class="client-logo" src="${input.logoDataUrl}" alt="${escapeHtml(input.clientName)}" />`
     : `<div class="client-name-big">${escapeHtml(input.clientName)}</div>`;
-  const hashtags = slide.hashtags.length
-    ? `<p class="hashtags">${escapeHtml(slide.hashtags.join(' '))}</p>`
+  const caption = slide.caption.trim() || 'Sin texto';
+  const extraTags = hashtagsNotInCaption(caption, slide.hashtags);
+  const hashtags = extraTags.length
+    ? `<p class="hashtags">${escapeHtml(extraTags.join(' '))}</p>`
     : '';
   const networks = slide.networks.length
     ? slide.networks.map((n) => `<span class="chip">${escapeHtml(n)}</span>`).join('')
     : '<span class="chip">Sin redes</span>';
-  const caption = slide.caption.trim() || 'Sin texto';
   // Cada salto de línea ocupa una línea completa aunque tenga pocos caracteres.
   const newlines = (caption.match(/\n/g) ?? []).length;
-  const size = captionFontSize(caption.length + slide.hashtags.join(' ').length + newlines * 45);
+  const size = captionFontSize(caption.length + extraTags.join(' ').length + newlines * 45);
 
   return `
   <section class="page slide">
@@ -217,19 +236,20 @@ export function buildParrillaSemanalHtml(input: ParrillaSemanalInput): string {
     .slide-main {
       height: 540px;
       display: grid;
-      grid-template-columns: 1fr 340px 1fr;
+      grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr);
       column-gap: 44px;
       align-items: center;
     }
-    .col-left { display: flex; align-items: center; justify-content: center; height: 100%; }
+    .col-left { min-width: 0; display: flex; align-items: center; justify-content: center; height: 100%; }
     .client-logo { max-width: 100%; max-height: 240px; object-fit: contain; }
     .client-name-big { font-family: "Noto Serif", Georgia, serif; font-size: 34px; text-align: center; color: #3a3a3a; line-height: 1.2; }
     .col-center { display: flex; align-items: center; justify-content: center; height: 100%; }
-    .col-right { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 400px; }
-    .copy { overflow: hidden; max-height: 450px; line-height: 1.5; color: #3a3a3a; }
-    .caption { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .col-right { min-width: 0; width: 100%; padding-right: 12px; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 400px; }
+    .copy { overflow: hidden; max-height: 450px; line-height: 1.5; color: #3a3a3a; overflow-wrap: anywhere; word-break: break-word; hyphens: auto; }
+    .caption { margin: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
     .hashtags { margin: 12px 0 0; color: #5b6b82; overflow-wrap: anywhere; }
-    .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+    .networks .chip { max-width: 100%; overflow-wrap: anywhere; }
     .chip {
       display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px;
       background: #fff; border: 1px solid #d9d9d9; color: #555;

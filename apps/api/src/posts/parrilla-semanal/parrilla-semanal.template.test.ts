@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildParrillaSemanalHtml,
   captionFontSize,
+  hashtagsNotInCaption,
   type ParrillaSlideView,
 } from './parrilla-semanal.template';
 
@@ -84,5 +85,20 @@ describe('buildParrillaSemanalHtml', () => {
     });
     expect(html).toContain('1 publicación<');
     expect(captionFontSize(200)).toBeGreaterThan(captionFontSize(2000));
+  });
+
+  it('no repite hashtags que ya están en el copy', () => {
+    expect(hashtagsNotInCaption('Nota #México #RadarMex', ['#México', '#radarmex', '#Finanzas', 'Extra'])).toEqual([
+      '#Finanzas',
+      '#Extra',
+    ]);
+    const html = buildParrillaSemanalHtml({
+      clientName: 'C',
+      logoDataUrl: null,
+      rangeLabel: 'x',
+      slides: [slide({ caption: 'Texto #Demo', hashtags: ['#Demo', '#Parrilla'] })],
+    });
+    expect(html).toContain('<p class="hashtags">#Parrilla</p>');
+    expect(html.match(/#Demo/g)).toHaveLength(1);
   });
 });
