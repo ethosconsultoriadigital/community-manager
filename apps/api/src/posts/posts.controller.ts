@@ -14,6 +14,7 @@ import {
   UseGuards,
   UseInterceptors,
   ForbiddenException,
+  Optional,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -33,6 +34,7 @@ import { MAX_VIDEO_BYTES } from '../media/media.constants';
 import { MediaValidationError } from '../media/media-validation';
 import { MediaUploadService } from '../media/media-upload.service';
 import { ApprovalsParrillaService } from './approvals-parrilla.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ParrillaSemanalService } from './parrilla-semanal/parrilla-semanal.service';
 
 class CreatePostDto {
@@ -87,6 +89,7 @@ export class PostsController {
     private readonly approvalsParrilla: ApprovalsParrillaService,
     private readonly parrillaSemanal: ParrillaSemanalService,
     private readonly aabWriteBack: AabSheetWriteBackService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   @Post()
@@ -259,6 +262,7 @@ export class PostsController {
     try {
       const post = await this.posts.submitForApproval(user.agencyId, id);
       if (!post) throw new NotFoundException('Post no encontrado');
+      this.notifications?.postSubmittedForApproval(user.agencyId, post, user.id);
       return post;
     } catch (error) {
       if (error instanceof PostsValidationError) {
@@ -280,6 +284,7 @@ export class PostsController {
 
     const post = await this.posts.markApproved(user.agencyId, id);
     if (!post) throw new NotFoundException('Post no encontrado');
+    this.notifications?.postApproved(user.agencyId, post, user.id);
     return post;
   }
 
@@ -304,6 +309,7 @@ export class PostsController {
 
     const post = await this.posts.markRejected(user.agencyId, id);
     if (!post) throw new NotFoundException('Post no encontrado');
+    this.notifications?.postRejected(user.agencyId, post, user.id, body.comment);
     try {
       await this.aabWriteBack.notifyFromPost(user.agencyId, id);
     } catch {

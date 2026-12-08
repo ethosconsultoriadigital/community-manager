@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   ApprovalsRepository,
@@ -10,6 +10,7 @@ import {
 } from '@cm/db';
 import { buildRadarCaption } from '@cm/shared';
 import { MediaStorageService } from '../media/media-storage.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { isGoogleDriveFileUrl, parseDriveFileId } from './aab-columns';
 import {
   downloadDriveFile,
@@ -89,6 +90,7 @@ export class AutoPromoteService {
     private readonly mediaStorage: MediaStorageService,
     private readonly contentSources: ContentSourcesRepository,
     private readonly config: ConfigService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async promoteSource(
@@ -141,6 +143,14 @@ export class AutoPromoteService {
         const msg = err instanceof Error ? err.message : 'Error desconocido';
         this.logger.warn(`Auto-promote item ${item.id}: ${msg}`);
         result.errors.push(`${item.external_id}: ${msg}`);
+      }
+    }
+
+    // Un solo aviso agrupado por cliente y día (no uno por publicación).
+    if (result.postIds.length > 0) {
+      const clientId = source?.client_id ?? items[0]?.client_id;
+      if (clientId) {
+        this.notifications?.autoPostsPendingApproval(agencyId, clientId, result.postIds.length);
       }
     }
 

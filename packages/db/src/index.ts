@@ -40,6 +40,11 @@ export {
 } from './repositories/password-reset-tokens.repository';
 export { type CreateUserData, UsersRepository } from './repositories/users.repository';
 export {
+  NotificationsRepository,
+  type CreateNotificationData,
+  type NotificationRecipientCandidate,
+} from './repositories/notifications.repository';
+export {
   type AssignUserClientData,
   UserClientAssignmentsRepository,
   UserClientAssignmentsValidationError,

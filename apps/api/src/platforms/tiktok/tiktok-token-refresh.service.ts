@@ -1,9 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SocialAccountsRepository } from '@cm/db';
 import { decryptToken, encryptToken } from '@cm/shared';
 import { isTikTokPublishEnabled } from '../platform-features';
 import { TikTokApiClient } from './tiktok-api.client';
+import { NotificationsService } from '../../notifications/notifications.service';
 
 /** Access token ~24h; renovar si expira en ≤2h. */
 const REFRESH_WINDOW_HOURS = 2;
@@ -16,6 +17,7 @@ export class TikTokTokenRefreshService {
     private readonly config: ConfigService,
     private readonly tiktok: TikTokApiClient,
     private readonly socialAccounts: SocialAccountsRepository,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async refreshExpiringTokens(): Promise<{ refreshed: number; failed: number }> {
@@ -74,6 +76,7 @@ export class TikTokTokenRefreshService {
             account.id,
             'requiere_reconexion',
           );
+          this.notifications?.accountNeedsReconnection(account.agency_id, account);
         }
       }
     }

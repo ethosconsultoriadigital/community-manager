@@ -27,6 +27,7 @@ model agencies {
   source_item_posts       source_item_posts[]
   user_client_assignments user_client_assignments[]
   users                   users[]
+  notifications           notifications[]
 }
 
 model approvals {
@@ -57,6 +58,7 @@ model clients {
   social_accounts         social_accounts[]
   source_items            source_items[]
   user_client_assignments user_client_assignments[]
+  notifications           notifications[]
 
   @@index([agency_id], map: "idx_clients_agency")
 }
@@ -274,6 +276,7 @@ model users {
   library_items           library_items[]
   posts                   posts[]
   user_client_assignments user_client_assignments[]
+  notifications           notifications[]
   agencies                agencies                 @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([agency_id, email])
@@ -347,6 +350,28 @@ model post_insights {
 
   @@index([agency_id], map: "idx_post_insights_agency")
   @@index([fetched_at], map: "idx_post_insights_fetched")
+}
+
+model notifications {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agency_id  String    @db.Uuid
+  user_id    String    @db.Uuid
+  client_id  String?   @db.Uuid
+  type       String
+  title      String
+  body       String?
+  link       String?
+  data       Json      @default("{}")
+  group_key  String?
+  read_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  agencies   agencies  @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  clients    clients?  @relation(fields: [client_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id, read_at, created_at(sort: Desc)], map: "idx_notifications_user_read_created")
+  @@index([user_id, group_key], map: "idx_notifications_user_group")
+  @@index([agency_id], map: "idx_notifications_agency")
 }
 
 enum approval_status {

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ClientsRepository, SocialAccountsRepository } from '@cm/db';
@@ -8,6 +8,7 @@ import { randomBytes } from 'node:crypto';
 import { ClientAccessService } from '../../access/client-access.service';
 import { REQUIERE_RECONEXION } from './meta-auth-error';
 import { MetaGraphClient } from './meta-graph.client';
+import { NotificationsService } from '../../notifications/notifications.service';
 import { META_OAUTH_SCOPES, type MetaOAuthState } from './meta.types';
 import type { MetaPageAccount } from './meta.types';
 
@@ -27,6 +28,7 @@ export class MetaOAuthService {
     private readonly clients: ClientsRepository,
     private readonly socialAccounts: SocialAccountsRepository,
     private readonly clientAccess: ClientAccessService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async startConnect(user: AuthUser, clientId: string): Promise<string> {
@@ -196,6 +198,9 @@ export class MetaOAuthService {
       existing.map((account) => {
         const key = `${account.platform}:${account.external_account_id}`;
         if (arrived.has(key)) return Promise.resolve();
+        if (account.connection_status !== REQUIERE_RECONEXION) {
+          this.notifications?.accountNeedsReconnection(agencyId, account);
+        }
         return this.socialAccounts.updateConnectionStatus(
           agencyId,
           account.id,

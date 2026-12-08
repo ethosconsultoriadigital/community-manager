@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   ApprovalsRepository,
   ClientsRepository,
@@ -163,6 +164,7 @@ export class ContentGenerationService {
     private readonly reelPipeline: ReelPipelineService,
     private readonly avatarPipeline: AvatarPipelineService,
     @Inject(IMAGE_PROVIDER) private readonly image: ImageProvider,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async generateFromBrief(
@@ -234,6 +236,13 @@ export class ContentGenerationService {
       await this.generations.updateStatus(agencyId, imageGen.id, 'failed', {
         output: { error: error instanceof Error ? error.message : 'Error desconocido' },
       });
+      this.notifications?.generationFinished(agencyId, {
+        kind: 'image',
+        ok: false,
+        clientId: input.clientId,
+        userId,
+        error: error instanceof Error ? error.message : 'Error desconocido',
+      });
       throw error;
     }
 
@@ -297,6 +306,7 @@ export class ContentGenerationService {
       model: generatedImage.model ?? generatedImage.provider ?? 'image',
     });
     await this.generations.linkPost(agencyId, imageGen.id, primary.id);
+    this.notifyGenerationDone(agencyId, 'image', input.clientId, userId, primary);
 
     const postGenerations = await this.generations.findByPost(agencyId, primary.id);
     const postMedia = await this.mediaAssets.findByPost(agencyId, primary.id);
@@ -387,6 +397,38 @@ export class ContentGenerationService {
     await this.generations.updateStatus(agencyId, generationId, 'failed', {
       output: { ...previous, error: friendlyFalError(message).slice(0, 500) },
     });
+    const job =
+      previous.job && typeof previous.job === 'object'
+        ? (previous.job as { userId?: string | null; clientId?: string })
+        : null;
+    this.notifications?.generationFinished(agencyId, {
+      kind: gen.kind === 'avatar_video' ? 'avatar' : gen.kind === 'video' ? 'reel' : 'image',
+      ok: false,
+      clientId: job?.clientId ?? null,
+      userId: job?.userId ?? null,
+      error: friendlyFalError(message),
+    });
+  }
+
+  /** Avisos al terminar: a quien la pidió y, si quedó por aprobar, a quien aprueba. */
+  private notifyGenerationDone(
+    agencyId: string,
+    kind: 'image' | 'reel' | 'avatar',
+    clientId: string,
+    userId: string | null,
+    primary: { id: string; client_id: string; status: string; caption: string | null },
+  ) {
+    this.notifications?.generationFinished(agencyId, {
+      kind,
+      ok: true,
+      clientId,
+      userId,
+      postId: primary.id,
+      postStatus: primary.status,
+    });
+    if (primary.status === 'pending_approval') {
+      this.notifications?.postSubmittedForApproval(agencyId, primary, userId);
+    }
   }
 
   async startReelFromBrief(
@@ -531,6 +573,7 @@ export class ContentGenerationService {
       model: generatedVideo.model ?? generatedVideo.provider ?? 'video',
     });
     await this.generations.linkPost(agencyId, generationId, primary.id);
+    this.notifyGenerationDone(agencyId, 'reel', input.clientId, userId, primary);
   }
 
   async getReelJobStatus(
@@ -762,6 +805,7 @@ export class ContentGenerationService {
       model: generated.model,
     });
     await this.generations.linkPost(agencyId, generationId, primary.id);
+    this.notifyGenerationDone(agencyId, 'avatar', input.clientId, userId, primary);
   }
 
   async getAvatarJobStatus(

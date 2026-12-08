@@ -22,6 +22,7 @@ El recorrido completo es siempre el mismo:
 | Grupo | Sección | Para qué sirve |
 |---|---|---|
 | Resumen | **Inicio** | Ver de un vistazo cuántas publicaciones hay pendientes, aprobadas, programadas y publicadas. |
+| Resumen | **Notificaciones** | Historial de avisos: qué se envió a aprobar, se aprobó, se rechazó, se publicó o falló, y qué cuenta hay que reconectar. |
 | Resumen | **Guía** | Esta ayuda. |
 | Crear | **Generar Contenido** | Escribir y armar publicaciones (texto, foto, Reel, avatar) y enviarlas a aprobación. |
 | Crear | **Biblioteca** | Textos, imágenes y videos guardados para reutilizar. |
@@ -53,6 +54,7 @@ El recorrido completo es siempre el mismo:
 
 - El menú está a la izquierda (en el celular se abre con el botón **Menú**).
 - Casi todas las pantallas trabajan sobre **un cliente** (negocio). Si tienes varios clientes asignados verás un selector **Cliente**: elige siempre el negocio correcto antes de trabajar. Si solo tienes uno, aparece su nombre fijo.
+- **Campanita** (junto a tu email, o arriba en el celular): muestra cuántos avisos tienes sin leer (ver [Notificaciones](#notificaciones)).
 - Botón **Tema**: cambia entre tema claro y oscuro.
 - Botón **Salir**: cierra tu sesión.
 
@@ -74,6 +76,33 @@ Es el resumen de tu contenido. Muestra cuatro tarjetas con un número y miniatur
 - **Publicados** — ya salieron (te lleva a Calendario).
 
 Abajo hay accesos rápidos: **Crear contenido**, **Conectar fuente** e **Ir a aprobaciones**.
+
+## Notificaciones {#notificaciones}
+
+La **campanita** te avisa de lo que pasa en la plataforma sin tener que revisar cada pantalla. El número rojo indica cuántos avisos tienes **sin leer**; se actualiza solo cada minuto, más o menos.
+
+- Pulsa la campanita para ver los avisos más recientes. Al pulsar un aviso se marca como leído y te lleva a la pantalla correcta (Aprobaciones, Generar Contenido, Calendario o Cuentas).
+- **Marcar todo como leído** deja el contador en cero.
+- **Ver todas** abre la página **Notificaciones** con el historial completo. Ahí puedes filtrar **Solo sin leer**.
+
+Qué te avisa:
+
+| Aviso | Cuándo |
+|---|---|
+| **Por aprobar** | Alguien envió una publicación a aprobación, o llegaron publicaciones nuevas de una fuente automática. |
+| **Aprobada / Rechazada** | Se aprobó o se rechazó una publicación (si se rechaza, se muestra el motivo). |
+| **Publicada / Falló la publicación** | Una publicación salió en sus redes, o falló en alguna (con el error corto de cada red). |
+| **Cuenta por reconectar** | Una red quitó el acceso a una cuenta; hay que reconectarla en **Cuentas**. |
+| **Generación lista / falló** | Terminó (o falló) la foto, el Reel o el avatar que pediste. |
+
+Quién los recibe:
+
+- **Owner** y **Admin** reciben los avisos de todos los clientes de la agencia.
+- **Manager** recibe solo los avisos de los clientes que tiene asignados.
+- **Viewer** (solo lectura) no recibe avisos.
+- Los avisos de generación solo le llegan a quien la pidió. Tú no recibes aviso de lo que tú mismo hiciste.
+
+> Para no llenarte de avisos, lo automático se **agrupa**: por ejemplo, «12 publicaciones nuevas por aprobar» en un solo aviso al día por cliente, en lugar de doce.
 
 ## Roles y usuarios {#roles}
 
@@ -404,6 +433,7 @@ Las páginas públicas **Términos** y **Privacidad** explican cómo funciona el
 
 **8 de diciembre de 2026**
 
+- **Notificaciones:** nueva **campanita** con contador de avisos sin leer y página **Notificaciones** con el historial. Avisa cuando algo se envía a aprobación, se aprueba o rechaza, se publica o falla (por red), cuando hay que reconectar una cuenta y cuando termina o falla una generación de foto, Reel o avatar. Los avisos automáticos se agrupan.
 - **Calendario:** nueva **Parrilla semanal (PDF)**. Elige cliente y semana y descarga un PDF horizontal, sencillo, con portada y una página por publicación (fecha y hora, logo del cliente, imagen o video en marco tipo Instagram o celular, texto con hashtags, redes y estado) para revisar y aprobar. La parrilla de **Aprobaciones** sigue igual.
 
 **2 de diciembre de 2026**

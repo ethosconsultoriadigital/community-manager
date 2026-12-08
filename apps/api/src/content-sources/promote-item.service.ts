@@ -1,5 +1,6 @@
 import { buildRadarCaption } from '@cm/shared';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   ApprovalsRepository,
   MediaAssetsRepository,
@@ -19,6 +20,7 @@ export class PromoteItemService {
     private readonly posts: PostsRepository,
     private readonly mediaAssets: MediaAssetsRepository,
     private readonly approvals: ApprovalsRepository,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async promote(
@@ -72,6 +74,7 @@ export class PromoteItemService {
 
     await this.approvals.createPending(post.id);
     await this.sourceItems.linkPost(agencyId, itemId, post.id);
+    this.notifications?.postSubmittedForApproval(agencyId, post, userId);
 
     return {
       item: await this.sourceItems.findById(agencyId, itemId),

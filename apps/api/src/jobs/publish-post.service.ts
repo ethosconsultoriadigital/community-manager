@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApprovalsRepository, PostsRepository, SocialAccountsRepository } from '@cm/db';
 import { buildPublishMessage, decryptToken } from '@cm/shared';
@@ -10,6 +10,10 @@ import {
   stripHtmlTags,
 } from '../platforms/meta/story-asset';
 import type { PublishPlatform } from '../platforms/platform-publisher.interface';
+import {
+  NotificationsService,
+  type PublishTargetResult,
+} from '../notifications/notifications.service';
 import {
   isMetaTokenOrPermissionError,
   REQUIERE_RECONEXION,
@@ -32,6 +36,7 @@ export class PublishPostService {
     private readonly socialAccounts: SocialAccountsRepository,
     private readonly publishers: PlatformPublisherRegistry,
     private readonly aabWriteBack: AabSheetWriteBackService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async publishPost(data: PublishPostJobData): Promise<void> {
@@ -58,12 +63,16 @@ export class PublishPostService {
       ? post.post_targets.filter((t) => t.id === targetId)
       : post.post_targets.filter((t) => t.status === 'pending' || t.status === 'failed');
 
+    const results: PublishTargetResult[] = [];
     for (const target of targets) {
       if (target.status === 'published') continue;
-      await this.publishTarget(agencyId, postId, target.id, post);
+      const result = await this.publishTarget(agencyId, postId, target.id, post);
+      if (result) results.push(result);
     }
 
     await this.posts.refreshAggregateStatus(agencyId, postId);
+    // Aviso en la campanita (disparar y olvidar: nunca frena la publicación).
+    this.notifications?.postPublishResult(agencyId, post, results);
     try {
       await this.aabWriteBack.notifyFromPost(agencyId, postId);
     } catch (err) {
@@ -78,9 +87,11 @@ export class PublishPostService {
     postId: string,
     targetId: string,
     post: NonNullable<Awaited<ReturnType<PostsRepository['findForPublish']>>>,
-  ) {
+  ): Promise<PublishTargetResult | null> {
     const target = post.post_targets.find((t) => t.id === targetId);
-    if (!target) return;
+    if (!target) return null;
+    const platform = target.social_accounts?.platform ?? 'desconocida';
+    const username = target.social_accounts?.username ?? null;
 
     await this.posts.updateTargetStatus(agencyId, postId, targetId, {
       status: 'publishing',
@@ -160,6 +171,7 @@ export class PublishPostService {
           ? AAB_NO_STORY_IMAGE_MESSAGE
           : (result.storyErrorMessage ?? null),
       });
+      return { platform, username, ok: true };
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Error desconocido';
       this.logger.warn(`Fallo publicación destino ${targetId}: ${message}`);
@@ -175,12 +187,15 @@ export class PublishPostService {
         (account.platform === 'facebook' || account.platform === 'instagram') &&
         isMetaTokenOrPermissionError(error)
       ) {
+        const wasMarked = account.connection_status === REQUIERE_RECONEXION;
         await this.socialAccounts.updateConnectionStatus(
           agencyId,
           account.id,
           REQUIERE_RECONEXION,
         );
+        if (!wasMarked) this.notifications?.accountNeedsReconnection(agencyId, account);
       }
+      return { platform, username, ok: false, error: message };
     }
   }
 

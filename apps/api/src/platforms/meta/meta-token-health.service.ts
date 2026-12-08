@@ -1,9 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SocialAccountsRepository } from '@cm/db';
 import { decryptToken } from '@cm/shared';
 import { isMetaTokenOrPermissionError, REQUIERE_RECONEXION } from './meta-auth-error';
 import { MetaGraphClient } from './meta-graph.client';
+import { NotificationsService } from '../../notifications/notifications.service';
 
 @Injectable()
 export class MetaTokenHealthService {
@@ -13,6 +14,7 @@ export class MetaTokenHealthService {
     private readonly config: ConfigService,
     private readonly meta: MetaGraphClient,
     private readonly socialAccounts: SocialAccountsRepository,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   async validateActiveTokens(): Promise<{
@@ -33,11 +35,13 @@ export class MetaTokenHealthService {
         await this.meta.probeAccount(account.external_account_id, accessToken);
       } catch (error) {
         if (isMetaTokenOrPermissionError(error)) {
+          const wasMarked = account.connection_status === REQUIERE_RECONEXION;
           await this.socialAccounts.updateConnectionStatus(
             account.agency_id,
             account.id,
             REQUIERE_RECONEXION,
           );
+          if (!wasMarked) this.notifications?.accountNeedsReconnection(account.agency_id, account);
           marked += 1;
           this.logger.warn(
             `Cuenta Meta ${account.id} (${account.platform}) requiere reconexión`,
