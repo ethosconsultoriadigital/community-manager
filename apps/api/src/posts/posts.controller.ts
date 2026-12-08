@@ -33,6 +33,7 @@ import { MAX_VIDEO_BYTES } from '../media/media.constants';
 import { MediaValidationError } from '../media/media-validation';
 import { MediaUploadService } from '../media/media-upload.service';
 import { ApprovalsParrillaService } from './approvals-parrilla.service';
+import { ParrillaSemanalService } from './parrilla-semanal/parrilla-semanal.service';
 
 class CreatePostDto {
   clientId!: string;
@@ -68,6 +69,12 @@ class ApprovalsParrillaDto {
   postIds!: string[];
 }
 
+class ParrillaSemanalDto {
+  clientId!: string;
+  /** Lunes de la semana (AAAA-MM-DD); cualquier día se ajusta a su lunes. */
+  weekStart!: string;
+}
+
 @Controller('posts')
 @UseGuards(JwtAuthGuard)
 export class PostsController {
@@ -78,6 +85,7 @@ export class PostsController {
     private readonly mediaUpload: MediaUploadService,
     private readonly clientAccess: ClientAccessService,
     private readonly approvalsParrilla: ApprovalsParrillaService,
+    private readonly parrillaSemanal: ParrillaSemanalService,
     private readonly aabWriteBack: AabSheetWriteBackService,
   ) {}
 
@@ -125,6 +133,37 @@ export class PostsController {
       if (error instanceof BadRequestException) throw error;
       throw error;
     }
+  }
+
+  /**
+   * Parrilla semanal de un cliente: todas sus publicaciones con fecha en la semana
+   * (pendientes, aprobadas, programadas, publicadas o con error), una página por
+   * publicación, en PDF horizontal 16:9.
+   */
+  @Post('parrilla-semanal/pdf')
+  @UseGuards(RolesGuard)
+  @Roles('manager', 'admin', 'owner')
+  async parrillaSemanalPdf(
+    @CurrentUser() user: AuthUser,
+    @Body() body: ParrillaSemanalDto,
+    @Res() res: Response,
+  ) {
+    if (!body.clientId?.trim()) {
+      throw new BadRequestException('clientId es obligatorio');
+    }
+    if (!body.weekStart?.trim()) {
+      throw new BadRequestException('weekStart es obligatorio (AAAA-MM-DD)');
+    }
+    await this.clientAccess.assertClientAccess(user, body.clientId.trim());
+
+    const { pdf, filename } = await this.parrillaSemanal.generatePdf({
+      agencyId: user.agencyId,
+      clientId: body.clientId.trim(),
+      weekStart: body.weekStart.trim(),
+    });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(pdf);
   }
 
   @Get()

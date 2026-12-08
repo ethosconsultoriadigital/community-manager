@@ -339,6 +339,18 @@ Toca una publicación para ver su detalle:
 - **Publicadas**: **Ver post** en la red y, cuando ya se sincronizaron, likes y comentarios.
 - En todas: **Duplicar** y **Guardar en biblioteca**.
 
+### Parrilla semanal (PDF) {#parrilla-semanal}
+
+Para que un cliente revise y apruebe toda su semana de un vistazo, arriba del Calendario está el recuadro **Parrilla semanal (PDF)**:
+
+1. Elige el **cliente** (si solo tienes uno, aparece su nombre fijo).
+2. Elige la **semana**: marca cualquier día de esa semana y verás debajo el rango (lunes a domingo).
+3. Pulsa **Descargar parrilla semanal**. El archivo es un PDF horizontal con una **portada** (nombre y logo del cliente, «Parrilla de contenido» y las fechas) y **una página por publicación**, ordenadas por fecha: arriba el día y la hora de salida, a la izquierda el logo del cliente, al centro la imagen (o un cuadro del video) dentro de un marco tipo Instagram o de celular, y a la derecha el texto completo con hashtags, las redes de destino y el estado (pendiente, aprobado, programado, publicado o con error).
+
+Entran **todas** las publicaciones del cliente con fecha en esa semana, sin importar su estado; los borradores y las archivadas no. Una publicación aprobada sin fecha no aparece hasta que la programes. Si la semana no tiene publicaciones, el sistema lo avisa; si tiene más de 80, no genera el PDF (el cliente con mucho volumen, como una fuente automática, puede pasarse de ese límite).
+
+Los roles **Owner**, **Admin** y **Manager** pueden descargarla; **Viewer** no ve el recuadro. Cada cliente tiene su propia parrilla; el diseño es sencillo y neutro para que se entienda rápido.
+
 ## Reportes {#reportes}
 
 Métricas de lo publicado en **Facebook e Instagram**.
@@ -389,6 +401,10 @@ Las páginas públicas **Términos** y **Privacidad** explican cómo funciona el
 - Para pedir el acceso o el borrado de tus datos, o la desactivación de tu usuario, desconecta las redes en **Cuentas** y solicítalo desde tu cuenta en la plataforma o por los canales de contacto del sitio.
 
 ## Novedades {#novedades}
+
+**8 de diciembre de 2026**
+
+- **Calendario:** nueva **Parrilla semanal (PDF)**. Elige cliente y semana y descarga un PDF horizontal, sencillo, con portada y una página por publicación (fecha y hora, logo del cliente, imagen o video en marco tipo Instagram o celular, texto con hashtags, redes y estado) para revisar y aprobar. La parrilla de **Aprobaciones** sigue igual.
 
 **2 de diciembre de 2026**
 

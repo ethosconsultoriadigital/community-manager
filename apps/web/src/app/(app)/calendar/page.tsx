@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarPostDetail } from '@/components/CalendarPostDetail';
 import { PageHeader } from '@/components/PageTypography';
+import { WeeklyGridPanel } from '@/components/WeeklyGridPanel';
 import { Pagination } from '@/components/Pagination';
 import { formatDate, statusLabel } from '@/components/PostCard';
 import { apiFetch } from '@/lib/api';
@@ -271,6 +272,8 @@ export default function CalendarPage() {
       />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <WeeklyGridPanel />
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="block text-sm text-ink">

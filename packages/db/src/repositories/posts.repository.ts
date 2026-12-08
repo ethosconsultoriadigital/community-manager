@@ -78,6 +78,36 @@ export class PostsRepository {
     });
   }
 
+  /**
+   * Publicaciones de un cliente cuya fecha (scheduled_at, o published_at si no hay
+   * fecha programada) cae en [from, to). Excluye borradores y archivadas.
+   * Orden: fecha ascendente. Se usa para la parrilla semanal.
+   */
+  findForWeeklyGrid(agencyId: string, clientId: string, from: Date, to: Date, limit: number) {
+    return this.prisma.posts.findMany({
+      where: scopedWhere(agencyId, {
+        client_id: clientId,
+        status: {
+          in: [
+            'pending_approval',
+            'approved',
+            'scheduled',
+            'publishing',
+            'published',
+            'failed',
+          ] satisfies post_status[],
+        },
+        OR: [
+          { scheduled_at: { gte: from, lt: to } },
+          { scheduled_at: null, published_at: { gte: from, lt: to } },
+        ],
+      }),
+      orderBy: [{ scheduled_at: 'asc' }, { published_at: 'asc' }, { created_at: 'asc' }],
+      take: limit,
+      include: postInclude,
+    });
+  }
+
   findById(agencyId: string, id: string) {
     return this.prisma.posts.findFirst({
       where: scopedWhere(agencyId, { id }),

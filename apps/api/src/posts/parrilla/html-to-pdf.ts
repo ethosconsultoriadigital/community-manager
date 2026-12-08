@@ -74,6 +74,11 @@ export async function renderHtmlToPdf(html: string): Promise<Buffer> {
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'load', timeout: 60_000 });
+    // Espera a las fuentes web (si las hay) sin bloquear más de 10 s.
+    await Promise.race([
+      page.evaluate('document.fonts ? document.fonts.ready.then(() => true) : true'),
+      new Promise((resolve) => setTimeout(resolve, 10_000)),
+    ]).catch(() => undefined);
     const pdf = await page.pdf({
       format: 'A4',
       printBackground: true,
