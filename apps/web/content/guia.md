@@ -104,6 +104,43 @@ Quién los recibe:
 
 > Para no llenarte de avisos, lo automático se **agrupa**: por ejemplo, «12 publicaciones nuevas por aprobar» en un solo aviso al día por cliente, en lugar de doce.
 
+### Notificaciones en la computadora y el celular (push) {#notificaciones-push}
+
+Además de la campanita, puedes recibir los avisos como **notificación del dispositivo**, aunque la plataforma esté cerrada. Se activa **en cada dispositivo** donde los quieras (computadora del trabajo, celular, etc.).
+
+**En la computadora (Chrome, Edge, Firefox o Safari):**
+
+1. Entra a **Perfil** (o a **Notificaciones**) y pulsa **Activar notificaciones en este dispositivo**. También aparece el botón dentro de la campanita.
+2. El navegador pregunta si permites notificaciones: elige **Permitir**.
+3. Pulsa **Enviar prueba**. En unos segundos debe salir el aviso «Prueba de notificaciones».
+
+**En el celular Android (Chrome):**
+
+1. Abre la plataforma en **Chrome**, entra a **Perfil** y pulsa **Activar notificaciones en este dispositivo**.
+2. Elige **Permitir** y pulsa **Enviar prueba**.
+3. Opcional: en el menú de Chrome (⋮) elige **Agregar a la pantalla principal** para abrirla como app.
+
+**En iPhone (iOS 16.4 o más nuevo):** Apple solo permite notificaciones si la plataforma está en la pantalla de inicio.
+
+1. Abre la plataforma en **Safari**.
+2. Pulsa **Compartir** (el cuadro con la flecha) y elige **Agregar a pantalla de inicio**.
+3. Abre la plataforma **desde el nuevo icono**, inicia sesión, entra a **Perfil** y pulsa **Activar notificaciones en este dispositivo**. Elige **Permitir** y pulsa **Enviar prueba**.
+
+Qué significa el estado:
+
+| Estado | Qué hacer |
+|---|---|
+| **Activadas** | Todo listo. **Desactivar en este dispositivo** deja de enviarlas solo ahí. |
+| **Desactivadas** | Pulsa **Activar notificaciones en este dispositivo**. |
+| **Bloqueadas** | Diste «Bloquear» antes. Pulsa el candado junto a la dirección (o los ajustes del navegador en el celular), cambia **Notificaciones** a «Permitir» y recarga. |
+| **Falta un paso en iPhone** | Agrégala a la pantalla de inicio (pasos de arriba). |
+| **No compatibles** | Ese navegador no las admite; usa uno actualizado. La campanita sigue funcionando. |
+| **No disponibles aún** | Falta configurarlas en el servidor; avisa a soporte. |
+
+**Qué avisos recibir:** en **Perfil** (o al final de **Notificaciones**) hay una tabla por tipo de aviso (aprobaciones, publicaciones hechas, fallos al publicar, cuentas por reconectar y generación). La columna **Campanita** decide si se guarda en la campanita y **Push** si llega al dispositivo. Se guarda al marcar o desmarcar.
+
+> Al **cerrar sesión**, ese dispositivo deja de recibir tus avisos. Los avisos agrupados reemplazan al anterior en el celular en lugar de amontonarse.
+
 ## Roles y usuarios {#roles}
 
 Cada persona entra con su propio usuario y un **rol** que define qué puede hacer:
@@ -395,6 +432,8 @@ Métricas de lo publicado en **Facebook e Instagram**.
 
 En **Perfil** cambias tu contraseña: escribe la **actual**, la **nueva** y **confírmala**. En cada campo puedes pulsar el icono del ojo para ver u ocultar lo que escribes. El tema claro/oscuro se cambia con el botón **Tema** del menú.
 
+También en **Perfil** activas las **notificaciones en este dispositivo** y eliges qué avisos recibir (ver [Notificaciones en la computadora y el celular](#notificaciones-push)).
+
 ## Problemas frecuentes {#problemas}
 
 | Qué ves | Qué significa y qué hacer |
@@ -433,6 +472,7 @@ Las páginas públicas **Términos** y **Privacidad** explican cómo funciona el
 
 **8 de diciembre de 2026**
 
+- **Notificaciones push:** los avisos ahora pueden llegar como notificación a la **computadora** y al **celular** (Android, y iPhone agregando la plataforma a la pantalla de inicio). Se activan en **Perfil** o en la campanita con **Activar notificaciones en este dispositivo**, hay botón **Enviar prueba** y puedes elegir qué tipos de aviso recibir en la campanita y por push.
 - **Notificaciones:** nueva **campanita** con contador de avisos sin leer y página **Notificaciones** con el historial. Avisa cuando algo se envía a aprobación, se aprueba o rechaza, se publica o falla (por red), cuando hay que reconectar una cuenta y cuando termina o falla una generación de foto, Reel o avatar. Los avisos automáticos se agrupan.
 - **Calendario:** nueva **Parrilla semanal (PDF)**. Elige cliente y semana y descarga un PDF horizontal, sencillo, con portada y una página por publicación (fecha y hora, logo del cliente, imagen o video en marco tipo Instagram o celular, texto con hashtags, redes y estado) para revisar y aprobar. La parrilla de **Aprobaciones** sigue igual.
 

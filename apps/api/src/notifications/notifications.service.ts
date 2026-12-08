@@ -1,5 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ClientsRepository, NotificationsRepository } from '@cm/db';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import {
+  ClientsRepository,
+  NotificationPreferencesRepository,
+  NotificationsRepository,
+} from '@cm/db';
+import { categoryForType } from './notification-categories';
+import { PushService } from './push.service';
 import {
   groupedCount,
   joinEs,
@@ -78,7 +84,47 @@ export class NotificationsService {
   constructor(
     private readonly repo: NotificationsRepository,
     private readonly clients: ClientsRepository,
+    @Optional() private readonly push?: PushService,
+    @Optional() private readonly preferences?: NotificationPreferencesRepository,
   ) {}
+
+  /** Preferencia «en la campanita» (sin fila o con error = activada). */
+  private async inAppAllowed(userId: string, type: string): Promise<boolean> {
+    if (!this.preferences) return true;
+    try {
+      const pref = await this.preferences.findOne(userId, categoryForType(type));
+      return pref ? pref.in_app : true;
+    } catch {
+      return true;
+    }
+  }
+
+  /** Push al dispositivo: disparar y olvidar, nunca rompe el aviso. */
+  private pushTo(
+    userId: string,
+    input: NotifyInput,
+    view: { title: string; body?: string | null },
+    tag: string,
+    grouped: boolean,
+  ) {
+    if (!this.push?.enabled) return;
+    try {
+      this.push.notifyUser(
+        userId,
+        {
+          title: view.title,
+          body: view.body ?? null,
+          link: input.link ?? '/notificaciones',
+          type: input.type,
+          tag,
+          renotify: !grouped,
+        },
+        { grouped },
+      );
+    } catch (error) {
+      this.logFailure(error, `push ${input.type}`);
+    }
+  }
 
   /** Ejecuta la preparación de un aviso sin dejar escapar ningún error. */
   private safely(label: string, fn: () => void): void {
@@ -118,6 +164,18 @@ export class NotificationsService {
       let delivered = 0;
       for (const userId of recipients) {
         try {
+          if (!(await this.inAppAllowed(userId, input.type))) {
+            // No lo quiere en la campanita; el push decide con su propia preferencia.
+            const view = input.render({ clientName, count: increment });
+            this.pushTo(
+              userId,
+              input,
+              view,
+              `t:${input.groupKey ?? input.type}`,
+              Boolean(input.groupKey),
+            );
+            continue;
+          }
           if (input.groupKey) {
             const existing = await this.repo.findUnreadGroup(
               input.agencyId,
@@ -134,11 +192,12 @@ export class NotificationsService {
                 data: { ...(input.data ?? {}), count: total },
               });
               delivered += 1;
+              this.pushTo(userId, input, view, `g:${input.groupKey}`, true);
               continue;
             }
           }
           const view = input.render({ clientName, count: increment });
-          await this.repo.create({
+          const created = await this.repo.create({
             agencyId: input.agencyId,
             userId,
             clientId: input.clientId ?? null,
@@ -150,6 +209,13 @@ export class NotificationsService {
             groupKey: input.groupKey ?? null,
           });
           delivered += 1;
+          this.pushTo(
+            userId,
+            input,
+            view,
+            input.groupKey ? `g:${input.groupKey}` : `n:${created?.id ?? input.type}`,
+            Boolean(input.groupKey),
+          );
         } catch (error) {
           this.logFailure(error, input?.type ?? 'desconocido');
         }

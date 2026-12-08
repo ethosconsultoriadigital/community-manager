@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { apiFetch, getStoredToken, setStoredToken } from './api';
+import { forgetDeviceOnLogout } from './push';
 import type { AuthResponse, SafeUser } from './types';
 
 type AuthContextValue = {
@@ -65,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    forgetDeviceOnLogout(getStoredToken());
     setStoredToken(null);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(AGENCY_KEY);

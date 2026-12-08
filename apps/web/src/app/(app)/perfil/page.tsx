@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import { PageHeader } from '@/components/PageTypography';
 import { PasswordInput } from '@/components/PasswordInput';
+import { PushSettings } from '@/components/PushSettings';
 import { ApiError, apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
@@ -90,6 +91,10 @@ export default function PerfilPage() {
           </button>
         </form>
       </section>
+
+      <div id="notificaciones">
+        <PushSettings />
+      </div>
     </div>
   );
 }

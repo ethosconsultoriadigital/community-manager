@@ -23,6 +23,7 @@ const MIGRATIONS = [
   'schema_aab_radar.sql',
   'schema_aab_story_image.sql',
   'schema_notifications.sql',
+  'schema_push.sql',
 ] as const;
 
 config({ path: join(__dirname, '..', '.env') });

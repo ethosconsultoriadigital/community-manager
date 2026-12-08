@@ -45,6 +45,13 @@ export {
   type NotificationRecipientCandidate,
 } from './repositories/notifications.repository';
 export {
+  NotificationPreferencesRepository,
+  PushSubscriptionsRepository,
+  type NotificationPreferenceRow,
+  type PushSubscriptionInput,
+  type PushSubscriptionRecord,
+} from './repositories/push.repository';
+export {
   type AssignUserClientData,
   UserClientAssignmentsRepository,
   UserClientAssignmentsValidationError,

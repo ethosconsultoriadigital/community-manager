@@ -9,7 +9,9 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
+import { resyncPushSilently } from '@/lib/push';
 
 export type AppNotification = {
   id: string;
@@ -51,6 +53,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
   const [recent, setRecent] = useState<AppNotification[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(false);
   const mounted = useRef(true);
+  const router = useRouter();
 
   const refreshCount = useCallback(async () => {
     try {
@@ -103,6 +106,29 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
       void refreshCount();
     }
   }, [refreshCount]);
+
+  // Service worker (solo push): clic en una notificación con la app abierta y push recibido.
+  useEffect(() => {
+    void resyncPushSilently();
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; link?: string } | null;
+      if (data?.type === 'cm-push') void refreshCount();
+      if (data?.type === 'cm-navigate' && typeof data.link === 'string') {
+        try {
+          const url = new URL(data.link, window.location.origin);
+          if (url.origin === window.location.origin) {
+            router.push(`${url.pathname}${url.search}${url.hash}`);
+          }
+        } catch {
+          /* enlace inválido */
+        }
+        void refreshCount();
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+  }, [refreshCount, router]);
 
   useEffect(() => {
     mounted.current = true;

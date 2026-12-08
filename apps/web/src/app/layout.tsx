@@ -28,6 +28,12 @@ export const metadata: Metadata = {
   description:
     'Plataforma para gestionar y publicar en redes sociales de varios clientes, con aprobación humana y APIs oficiales.',
   applicationName: 'Community Manager',
+  // Para «Agregar a pantalla de inicio» en iPhone (necesario para recibir push en iOS 16.4+).
+  appleWebApp: {
+    capable: true,
+    title: 'Community Manager',
+    statusBarStyle: 'default',
+  },
   keywords: [
     'community manager',
     'redes sociales',

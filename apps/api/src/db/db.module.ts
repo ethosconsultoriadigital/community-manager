@@ -17,6 +17,8 @@ import {
   UsersRepository,
   PasswordResetTokensRepository,
   NotificationsRepository,
+  NotificationPreferencesRepository,
+  PushSubscriptionsRepository,
 } from '@cm/db';
 
 export const PRISMA_CLIENT = Symbol('PRISMA_CLIENT');
@@ -118,6 +120,18 @@ export const PRISMA_CLIENT = Symbol('PRISMA_CLIENT');
       useFactory: (prisma: ReturnType<typeof createPrismaClient>) =>
         new NotificationsRepository(prisma),
     },
+    {
+      provide: PushSubscriptionsRepository,
+      inject: [PRISMA_CLIENT],
+      useFactory: (prisma: ReturnType<typeof createPrismaClient>) =>
+        new PushSubscriptionsRepository(prisma),
+    },
+    {
+      provide: NotificationPreferencesRepository,
+      inject: [PRISMA_CLIENT],
+      useFactory: (prisma: ReturnType<typeof createPrismaClient>) =>
+        new NotificationPreferencesRepository(prisma),
+    },
   ],
   exports: [
     PRISMA_CLIENT,
@@ -136,6 +150,8 @@ export const PRISMA_CLIENT = Symbol('PRISMA_CLIENT');
     ContentSourcesRepository,
     SourceItemsRepository,
     NotificationsRepository,
+    PushSubscriptionsRepository,
+    NotificationPreferencesRepository,
   ],
 })
 export class DbModule implements OnModuleDestroy {

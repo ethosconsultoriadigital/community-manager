@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { NotificationRow } from '@/components/NotificationBell';
 import { PageHeader } from '@/components/PageTypography';
 import { Pagination } from '@/components/Pagination';
+import { PushSettings } from '@/components/PushSettings';
 import { apiFetch } from '@/lib/api';
 import {
   useNotifications,
@@ -116,6 +117,8 @@ export default function NotificacionesPage() {
           label="avisos"
         />
       ) : null}
+
+      <PushSettings />
     </div>
   );
 }

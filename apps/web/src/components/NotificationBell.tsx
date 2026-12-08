@@ -8,6 +8,7 @@ import {
   useNotifications,
   type AppNotification,
 } from '@/lib/notifications';
+import { PushPrompt } from '@/components/PushSettings';
 
 function BellIcon() {
   return (
@@ -167,6 +168,7 @@ export function NotificationBell({
               Marcar todo como leído
             </button>
           </div>
+          <PushPrompt />
           <div className="max-h-[26rem] overflow-y-auto p-1.5">
             {loadingRecent && recent.length === 0 ? (
               <p className="px-3 py-6 text-center text-sm text-muted">Cargando…</p>

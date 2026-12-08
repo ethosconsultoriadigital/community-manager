@@ -277,6 +277,8 @@ model users {
   posts                   posts[]
   user_client_assignments user_client_assignments[]
   notifications           notifications[]
+  push_subscriptions      push_subscriptions[]
+  notification_preferences notification_preferences[]
   agencies                agencies                 @relation(fields: [agency_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([agency_id, email])
@@ -372,6 +374,31 @@ model notifications {
   @@index([user_id, read_at, created_at(sort: Desc)], map: "idx_notifications_user_read_created")
   @@index([user_id, group_key], map: "idx_notifications_user_group")
   @@index([agency_id], map: "idx_notifications_agency")
+}
+
+model push_subscriptions {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String    @db.Uuid
+  endpoint     String    @unique
+  p256dh       String
+  auth         String
+  user_agent   String?
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  last_used_at DateTime? @db.Timestamptz(6)
+  users        users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "idx_push_subscriptions_user")
+}
+
+model notification_preferences {
+  user_id    String   @db.Uuid
+  type       String
+  in_app     Boolean  @default(true)
+  push       Boolean  @default(true)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, type])
 }
 
 enum approval_status {
